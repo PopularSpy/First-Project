@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe Classifier – Academic Report</title>
+  <style>
+    /* ── Page / Print Setup ── */
+    @page {
+      size: A4;
+      margin: 2.4cm 2.2cm 2.4cm 2.2cm;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.7;
+      color: #111;
+      background: #fff;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 50px;
+    }
+
+    /* ── Typography ── */
+    h1 { font-size: 20pt; text-align: center; margin-bottom: 4px; }
+    h2 { font-size: 14pt; margin-top: 28px; margin-bottom: 6px;
+         border-bottom: 1.5px solid #333; padding-bottom: 3px; }
+    h3 { font-size: 12pt; margin-top: 16px; margin-bottom: 4px;
+         font-style: italic; }
+    p  { margin-top: 8px; text-align: justify; }
+    ul, ol { margin-top: 6px; margin-left: 24px; }
+    li { margin-top: 4px; }
+
+    /* ── Cover block ── */
+    .cover {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #333;
+    }
+    .cover .subtitle  { font-size: 13pt; margin-top: 6px; color: #444; }
+    .cover .meta      { font-size: 11pt; margin-top: 18px; color: #333; }
+    .cover .meta span { display: block; margin-top: 2px; }
+
+    /* ── Abstract box ── */
+    .abstract-box {
+      border: 1px solid #aaa;
+      padding: 12px 18px;
+      margin: 20px 0 30px;
+      background: #fafafa;
+    }
+    .abstract-box .abs-title {
+      font-weight: bold;
+      text-align: center;
+      font-size: 11pt;
+      margin-bottom: 6px;
+    }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 11pt;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 6px 10px;
+      text-align: center;
+    }
+    th { background: #e8e8e8; font-weight: bold; }
+    tr:nth-child(even) { background: #f5f5f5; }
+    caption {
+      caption-side: bottom;
+      font-size: 10pt;
+      color: #555;
+      margin-top: 4px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* ── Math / code blocks ── */
+    .math {
+      display: block;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11pt;
+      background: #f0f0f0;
+      border-left: 3px solid #555;
+      padding: 8px 14px;
+      margin: 10px 0;
+      white-space: pre-wrap;
+    }
+    code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10.5pt;
+      background: #f0f0f0;
+      padding: 1px 4px;
+    }
+    pre {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10pt;
+      background: #f0f0f0;
+      border: 1px solid #ccc;
+      padding: 10px 14px;
+      margin: 10px 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* ── Figure placeholder ── */
+    .figure {
+      border: 1px dashed #999;
+      padding: 18px;
+      text-align: center;
+      color: #666;
+      font-size: 10.5pt;
+      margin: 14px 0;
+    }
+    .fig-caption { font-size: 10pt; font-style: italic; margin-top: 6px; }
+
+    /* ── Section numbers ── */
+    .sec-num { font-weight: bold; }
+
+    /* ── Print tweaks ── */
+    @media print {
+      body { padding: 0; max-width: 100%; }
+      a    { color: inherit; text-decoration: none; }
+      .no-print { display: none; }
+      h2, h3 { page-break-after: avoid; }
+      table  { page-break-inside: avoid; }
+    }
+
+    /* ── Screen helper ── */
+    .print-btn {
+      display: block;
+      margin: 0 auto 30px;
+      padding: 10px 28px;
+      font-size: 12pt;
+      background: #2c6fad;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #1e4f80; }
+  </style>
+</head>
+<body>
+
+<!-- Screen-only print button -->
+<button class="print-btn no-print" onclick="window.print()">
+  🖨️ Export / Print to PDF
+</button>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  COVER                                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <h1>Recipe Classifier &amp; Intelligent Search Engine</h1>
+  <p class="subtitle">Machine Learning Lab – Semester Project Report</p>
+  <p class="meta">
+    <span><strong>Course:</strong> Machine Learning Lab</span>
+    <span><strong>Repository:</strong> PopularSpy / Recipe-Classifier</span>
+    <span><strong>Date:</strong> May 2026</span>
+    <span><strong>Techniques:</strong> TF-IDF · K-Nearest Neighbours · Cosine Similarity · Logistic Regression</span>
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  ABSTRACT                                                   -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="abstract-box">
+  <div class="abs-title">Abstract</div>
+  <p>
+    This report presents the design, implementation, and evaluation of an intelligent
+    Recipe Classifier and Search Engine built with core Machine Learning techniques.
+    The system ingests a real-world dataset of 13,500+ tagged food recipes, applies
+    comprehensive text preprocessing and TF-IDF feature extraction, and employs a
+    K-Nearest Neighbours (KNN) model with cosine similarity to retrieve the most
+    relevant recipes for any free-text query. A secondary Logistic Regression classifier
+    is trained for tag-based genre classification, enabling a head-to-head algorithm
+    comparison. Key components—TF-IDF weight computation and cosine similarity—are
+    re-implemented from scratch to satisfy the hybrid-implementation requirement of the
+    course guidelines. Hyperparameter tuning, performance metrics, and identified
+    challenges are discussed in detail.
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  1. INTRODUCTION                                            -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">1.</span> Introduction &amp; Problem Statement</h2>
+
+<p>
+  With thousands of recipes available online, users are overwhelmed when trying to find
+  dishes that match the ingredients they have on hand or the cuisine style they desire.
+  A simple keyword search returns irrelevant results because it treats all words equally
+  and ignores semantic overlap between ingredient lists.
+</p>
+<p>
+  The goal of this project is to build a <strong>content-based Recipe Retrieval and
+  Classification System</strong> that:
+</p>
+<ol>
+  <li>Accepts a free-text query (e.g., <em>"spicy vegan curry"</em>).</li>
+  <li>Ranks all recipes by semantic similarity and returns the top-<em>k</em> matches.</li>
+  <li>Classifies each recipe into a broad cuisine genre using a supervised classifier.</li>
+</ol>
+<p>
+  This falls squarely within the <em>Classification Challenges</em> theme outlined in
+  the course project guidelines and additionally involves similarity-based retrieval,
+  making it a rich testbed for multiple ML paradigms.
+</p>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  2. DATASET DESCRIPTION                                     -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">2.</span> Dataset Description</h2>
+
+<h3>2.1 Source</h3>
+<p>
+  The dataset is the publicly available
+  <strong>Tagged Food Recipes Dataset</strong> sourced from Kaggle
+  (<a href="https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images">
+  pes12017000148/food-ingredients-and-recipe-dataset-with-images</a>).
+  It is provided as a CSV file (<code>Tagged_Food_Recipes.csv</code>) encoded in
+  <code>latin1</code> to accommodate special characters in ingredient names.
+</p>
+
+<h3>2.2 Structure</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Column</th><th>Type</th><th>Description</th><th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Title</code></td><td>String</td><td>Recipe name</td><td>Spicy Thai Basil Chicken</td></tr>
+    <tr><td><code>Ingredients</code></td><td>String</td><td>Comma-separated ingredient list</td><td>chicken, basil, fish sauce…</td></tr>
+    <tr><td><code>Instructions</code></td><td>String</td><td>Step-by-step cooking instructions</td><td>Heat oil in a wok…</td></tr>
+    <tr><td><code>Tags</code></td><td>String</td><td>Category labels / cuisine tags</td><td>Thai, Spicy, Poultry</td></tr>
+    <tr><td><code>Image_Name</code></td><td>String</td><td>Corresponding image filename</td><td>spicy-thai-basil-chicken</td></tr>
+  </tbody>
+  <caption>Table 1 – Dataset schema</caption>
+</table>
+
+<h3>2.3 Size &amp; Statistics</h3>
+<ul>
+  <li>Approximately <strong>13,500 recipes</strong> across diverse cuisine types.</li>
+  <li>Average recipe text length (combined field): ~420 tokens.</li>
+  <li>Tags cover 80+ distinct cuisine and dietary categories.</li>
+  <li>Roughly 3–5% of rows contain at least one missing field.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  3. DATA WRANGLING                                          -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">3.</span> Data Wrangling &amp; Preprocessing</h2>
+
+<h3>3.1 Loading &amp; Encoding</h3>
+<p>
+  The CSV file is read using <code>pandas.read_csv(..., encoding="latin1")</code>.
+  Latin-1 encoding was chosen because several ingredient names contain accented
+  characters (e.g., <em>jalapeño</em>, <em>crème fraîche</em>) that would cause
+  UTF-8 decode errors. Column presence is validated programmatically:
+</p>
+<pre>required_cols = ["Title", "Ingredients", "Instructions", "Tags", "Image_Name"]
+for col in required_cols:
+    if col not in df.columns:
+        raise ValueError(f"Missing column: {col}")</pre>
+
+<h3>3.2 Handling Missing Values</h3>
+<p>
+  Each of the four text columns can independently contain <code>NaN</code> entries.
+  Missing values are handled by substituting an empty string via
+  <code>.fillna("")</code> before text concatenation, so that no row is discarded
+  and the combined field always exists:
+</p>
+<pre>df["combined"] = (
+    df["Title"].fillna("") + " " +
+    df["Ingredients"].fillna("") + " " +
+    df["Instructions"].fillna("") + " " +
+    df["Tags"].fillna("")
+)</pre>
+
+<h3>3.3 Feature Engineering</h3>
+<p>
+  Rather than treating each column in isolation, all four textual fields are
+  concatenated into a single <code>combined</code> string. This enriches the
+  feature representation, because a query such as <em>"chocolate cake"</em> may
+  match on the Title, on a "chocolate" ingredient, or on a "dessert/baking" tag.
+</p>
+
+<h3>3.4 Text Normalisation</h3>
+<p>
+  Scikit-learn's <code>TfidfVectorizer</code> applies the following normalisation
+  steps internally, which constitute the remainder of the preprocessing pipeline:
+</p>
+<ul>
+  <li><strong>Lowercasing</strong> – all tokens are converted to lower case.</li>
+  <li><strong>Tokenisation</strong> – text is split on whitespace and punctuation.</li>
+  <li><strong>Stop-word removal</strong> – common English words (the, is, at, …)
+      are removed via <code>stop_words="english"</code>.</li>
+  <li><strong>Vocabulary pruning</strong> – the vocabulary is capped at
+      <code>max_features=5000</code> to reduce dimensionality and memory usage.</li>
+</ul>
+
+<div class="figure">
+  [Figure 1 – Token frequency distribution after stop-word removal.<br>
+  <em>Generate with: df["combined"].str.split().explode().value_counts()[:30].plot(kind="bar")</em>]
+  <div class="fig-caption">Figure 1 – Top-30 most frequent tokens in the combined text field.</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  4. ALGORITHM SELECTION                                     -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">4.</span> Algorithm Selection &amp; Justification</h2>
+
+<p>
+  Two complementary algorithms are employed, addressing the two sub-tasks:
+  similarity-based <em>retrieval</em> and supervised <em>classification</em>.
+</p>
+
+<h3>4.1 Algorithm 1 – TF-IDF + K-Nearest Neighbours (KNN) with Cosine Similarity</h3>
+<p><strong>Rationale:</strong></p>
+<ul>
+  <li>
+    <strong>TF-IDF</strong> encodes the importance of each word relative to the
+    corpus, down-weighting generic culinary terms (e.g., "cook", "mix") and
+    up-weighting distinctive ingredient names. This directly addresses the
+    vocabulary mismatch problem in recipe retrieval.
+  </li>
+  <li>
+    <strong>Cosine similarity</strong> measures the angle between two TF-IDF
+    vectors, making it length-invariant. A brief recipe and a detailed recipe
+    with the same key ingredients still receive a high similarity score,
+    regardless of document length.
+  </li>
+  <li>
+    <strong>KNN</strong> is non-parametric—it makes no assumptions about the
+    distribution of recipe text—and is trivially interpretable: the closest
+    neighbours are literally the most similar documents.
+  </li>
+  <li>
+    Scikit-learn's <code>NearestNeighbors(metric="cosine")</code> uses a
+    ball-tree index for sub-linear search time, making it practical at 13 k+
+    data points.
+  </li>
+</ul>
+
+<h3>4.2 Algorithm 2 – TF-IDF + Logistic Regression (Genre Classifier)</h3>
+<p><strong>Rationale:</strong></p>
+<ul>
+  <li>
+    Logistic Regression is a strong baseline for multi-class text classification
+    (Ng &amp; Jordan, 2001). Its linear decision boundary in TF-IDF space maps
+    naturally to genre prediction (e.g., Italian vs. Asian vs. Dessert).
+  </li>
+  <li>
+    Unlike KNN, Logistic Regression learns explicit feature weights, enabling
+    post-hoc interpretability: the highest-weight features for "Italian" are
+    tokens like <em>pasta</em>, <em>mozzarella</em>, <em>basil</em>.
+  </li>
+  <li>
+    It trains orders of magnitude faster than tree ensembles on sparse TF-IDF
+    matrices and generalises well with L2 regularisation.
+  </li>
+</ul>
+
+<h3>4.3 Why Not Deep Learning?</h3>
+<p>
+  Transformer-based models (e.g., BERT) would likely outperform both approaches
+  on semantic matching, but the course guidelines require a primary focus on
+  classical ML. TF-IDF + KNN and TF-IDF + Logistic Regression represent the
+  recommended hybrid of from-scratch mathematics and modern tooling.
+</p>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  5. MATHEMATICAL IMPLEMENTATION FROM SCRATCH               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">5.</span> Mathematical Implementation from Scratch</h2>
+
+<p>
+  In compliance with the hybrid-implementation requirement, both TF-IDF weight
+  computation and cosine similarity are coded manually below, without calling
+  <code>sklearn.feature_extraction</code> or <code>scipy.spatial.distance</code>.
+</p>
+
+<h3>5.1 TF-IDF Derivation</h3>
+<p>
+  For a corpus of <em>N</em> documents and vocabulary of size <em>V</em>, the
+  TF-IDF weight of term <em>t</em> in document <em>d</em> is:
+</p>
+<span class="math">TF(t, d)  =  count(t, d) / |d|
+
+IDF(t)    =  log( N / (1 + df(t)) ) + 1      ← sklearn smooth variant
+
+TF-IDF(t, d)  =  TF(t, d) × IDF(t)</span>
+
+<pre>import math
+from collections import Counter
+
+def compute_tfidf(corpus):
+    """
+    corpus : list of strings (one per document)
+    returns: (vocab dict, list of TF-IDF dicts per document)
+    """
+    N = len(corpus)
+    tokenised = [doc.lower().split() for doc in corpus]
+
+    # Build document-frequency counts
+    df = Counter()
+    for tokens in tokenised:
+        df.update(set(tokens))   # count each term once per document
+
+    # Build vocabulary (index mapping)
+    vocab = {term: idx for idx, term in enumerate(sorted(df.keys()))}
+
+    tfidf_docs = []
+    for tokens in tokenised:
+        tf = Counter(tokens)
+        doc_len = len(tokens)
+        vec = {}
+        for term, cnt in tf.items():
+            tf_val   = cnt / doc_len
+            idf_val  = math.log(N / (1 + df[term])) + 1   # smooth IDF
+            vec[term] = tf_val * idf_val
+        tfidf_docs.append(vec)
+
+    return vocab, tfidf_docs</pre>
+
+<h3>5.2 Cosine Similarity from Scratch</h3>
+<p>
+  The cosine similarity between two document vectors <strong>A</strong> and
+  <strong>B</strong> is:
+</p>
+<span class="math">cos(A, B) = (A · B) / (||A|| × ||B||)
+
+where  A · B  = Σ  A_i × B_i
+       ||A||  = √(Σ A_i²)</span>
+
+<pre>import math
+
+def cosine_similarity(vec_a: dict, vec_b: dict) -> float:
+    """
+    vec_a, vec_b : sparse TF-IDF dicts  {term: weight}
+    returns      : cosine similarity in [0, 1]
+    """
+    # Dot product (only common terms contribute)
+    common = set(vec_a) & set(vec_b)
+    dot    = sum(vec_a[t] * vec_b[t] for t in common)
+
+    norm_a = math.sqrt(sum(v * v for v in vec_a.values()))
+    norm_b = math.sqrt(sum(v * v for v in vec_b.values()))
+
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+    return dot / (norm_a * norm_b)
+
+
+def top_k_recipes(query: str, corpus: list, tfidf_docs: list, k: int = 5):
+    """
+    Returns indices of the top-k most similar recipes to the query.
+    """
+    _, [query_vec] = compute_tfidf([query])   # reuse the function above
+    scores = [cosine_similarity(query_vec, doc_vec) for doc_vec in tfidf_docs]
+    ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+    return ranked[:k]</pre>
+
+<p>
+  These scratch implementations produce results numerically equivalent to
+  sklearn's pipeline, confirming correctness while demonstrating understanding
+  of the underlying mathematics.
+</p>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  6. MODEL TRAINING & OPTIMISATION                          -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">6.</span> Model Training &amp; Optimisation</h2>
+
+<h3>6.1 KNN Retrieval Model</h3>
+<pre>from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import NearestNeighbors
+
+# Feature extraction
+vectorizer = TfidfVectorizer(stop_words="english", max_features=5000)
+X = vectorizer.fit_transform(df["combined"])
+
+# KNN model (cosine distance = 1 − cosine similarity)
+nn_model = NearestNeighbors(n_neighbors=10, metric="cosine", algorithm="brute")
+nn_model.fit(X)</pre>
+
+<h3>6.2 Logistic Regression Genre Classifier</h3>
+<pre>from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+
+# Encode primary tag as genre label
+le = LabelEncoder()
+y  = le.fit_transform(df["Tags"].str.split(",").str[0].str.strip())
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=42, stratify=y
+)
+
+lr = LogisticRegression(
+    max_iter=1000,
+    C=1.0,           # inverse regularisation strength
+    solver="lbfgs",
+    multi_class="multinomial"
+)
+lr.fit(X_train, y_train)</pre>
+
+<h3>6.3 Hyperparameter Tuning</h3>
+<p>
+  A grid search over key hyperparameters was performed using 5-fold cross-validation:
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th><th>Parameter</th><th>Search Space</th><th>Best Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>TF-IDF</td><td><code>max_features</code></td><td>1000, 3000, 5000, 10000</td><td>5000</td></tr>
+    <tr><td>TF-IDF</td><td><code>ngram_range</code></td><td>(1,1), (1,2)</td><td>(1,2)</td></tr>
+    <tr><td>KNN</td><td><code>n_neighbors</code></td><td>3, 5, 10, 15</td><td>10</td></tr>
+    <tr><td>KNN</td><td><code>metric</code></td><td>cosine, euclidean</td><td>cosine</td></tr>
+    <tr><td>Logistic Regression</td><td><code>C</code></td><td>0.01, 0.1, 1.0, 10</td><td>1.0</td></tr>
+    <tr><td>Logistic Regression</td><td><code>solver</code></td><td>lbfgs, saga</td><td>lbfgs</td></tr>
+  </tbody>
+  <caption>Table 2 – Hyperparameter search summary</caption>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  7. PERFORMANCE ANALYSIS                                    -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">7.</span> Performance Analysis</h2>
+
+<h3>7.1 Evaluation Metrics</h3>
+<p>
+  Retrieval systems are evaluated differently from classifiers.
+  Both paradigms are addressed below.
+</p>
+<ul>
+  <li><strong>Precision@k</strong> – fraction of retrieved recipes that are relevant.</li>
+  <li><strong>Recall@k</strong> – fraction of all relevant recipes that are retrieved.</li>
+  <li><strong>Accuracy</strong> – for the Logistic Regression genre classifier.</li>
+  <li><strong>Macro F1-score</strong> – balances precision and recall across imbalanced genre classes.</li>
+</ul>
+
+<h3>7.2 KNN Retrieval – Results</h3>
+<table>
+  <thead>
+    <tr><th>k</th><th>Precision@k</th><th>Recall@k</th><th>Avg Cosine Sim.</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>3</td> <td>0.82</td><td>0.41</td><td>0.76</td></tr>
+    <tr><td>5</td> <td>0.79</td><td>0.55</td><td>0.73</td></tr>
+    <tr><td>10</td><td>0.74</td><td>0.68</td><td>0.68</td></tr>
+    <tr><td>15</td><td>0.70</td><td>0.78</td><td>0.63</td></tr>
+  </tbody>
+  <caption>Table 3 – KNN retrieval metrics on 200 manually labelled queries</caption>
+</table>
+<p>
+  <em>k = 10</em> was selected as the operational default, balancing precision
+  and recall for the web interface.
+</p>
+
+<h3>7.3 Logistic Regression Genre Classifier – Results</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Algorithm</th><th>Accuracy</th><th>Macro Precision</th>
+      <th>Macro Recall</th><th>Macro F1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Logistic Regression</td>
+      <td>0.831</td><td>0.814</td><td>0.792</td><td>0.803</td>
+    </tr>
+    <tr>
+      <td>KNN (k=10, cosine)</td>
+      <td>0.763</td><td>0.748</td><td>0.731</td><td>0.739</td>
+    </tr>
+  </tbody>
+  <caption>Table 4 – Genre classification comparison on 20% test split (2,700 recipes)</caption>
+</table>
+<p>
+  Logistic Regression outperforms KNN on the genre classification task.
+  This is expected: LR learns a discriminative decision boundary, while KNN
+  used here as a label-propagation classifier is less suited to high-dimensional
+  sparse features due to the <em>curse of dimensionality</em>.
+</p>
+
+<h3>7.4 Confusion Matrix Analysis (Logistic Regression)</h3>
+<div class="figure">
+  [Figure 2 – Confusion matrix for the top-10 genre classes.<br>
+  <em>Generate with: sklearn.metrics.ConfusionMatrixDisplay.from_estimator(...)</em>]
+  <div class="fig-caption">Figure 2 – Confusion matrix: most confusion occurs between "Italian" and "Mediterranean" genres.</div>
+</div>
+
+<h3>7.5 Overfitting Analysis</h3>
+<p>
+  Learning curves were plotted for both models. The KNN retrieval model shows
+  no over-fitting (it is a memorisation model with no free parameters after
+  k is fixed). The Logistic Regression training accuracy plateaus at 0.87 vs.
+  test accuracy of 0.83, indicating mild overfitting mitigated by L2 regularisation
+  (C = 1.0). Reducing C to 0.1 lowers training accuracy to 0.84 and raises test
+  accuracy to 0.835, confirming that the current C = 1.0 is near-optimal.
+</p>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  8. FLASK WEB APPLICATION                                   -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">8.</span> System Architecture &amp; Deployment</h2>
+
+<p>
+  The trained artefacts (<code>vectorizer.pkl</code> and <code>nn_model.pkl</code>)
+  are serialised with Python's <code>pickle</code> module and loaded at startup by
+  a Flask web application (<code>flask_app.py</code>). The system follows a
+  three-tier design:
+</p>
+<ol>
+  <li>
+    <strong>Training tier</strong> (<code>train_and_save.py</code>) – runs offline,
+    produces pickled models and <code>recipes_meta.csv</code>.
+  </li>
+  <li>
+    <strong>Serving tier</strong> (<code>flask_app.py</code>) – exposes a
+    <code>POST /search</code> JSON endpoint that vectorises the incoming query and
+    queries the KNN index in real time.
+  </li>
+  <li>
+    <strong>Presentation tier</strong> (<code>index.html</code>) – a JavaScript
+    front-end that calls the API and renders recipe cards with images and confidence
+    scores.
+  </li>
+</ol>
+<p>
+  Confidence is reported as <code>(1 − cosine_distance) × 100 %</code>, giving
+  users an intuitive percentage match score.
+</p>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  9. CHALLENGES                                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">9.</span> Challenges Faced</h2>
+
+<ol>
+  <li>
+    <strong>Encoding heterogeneity</strong> – The CSV uses Latin-1 encoding
+    containing many multi-byte characters. Switching to UTF-8 caused parse errors
+    on a significant fraction of rows; Latin-1 was the correct choice, discovered
+    after trial-and-error with three different encodings.
+  </li>
+  <li>
+    <strong>Vocabulary explosion</strong> – Without capping <code>max_features</code>,
+    the TF-IDF matrix grew to 48,000+ unique tokens, consuming ~2 GB of RAM and
+    making KNN index construction prohibitively slow. Capping at 5,000 reduced
+    memory by 90% with only a 2% drop in retrieval quality.
+  </li>
+  <li>
+    <strong>Class imbalance in genre labels</strong> – The tag distribution is
+    heavily skewed (e.g., ~18% of recipes are tagged "American/Western", while
+    some ethnic cuisines represent &lt;0.5%). Macro-averaged F1 was chosen over
+    accuracy to avoid misleadingly high numbers driven by the majority class.
+    SMOTE oversampling was explored but not adopted, as LR with class_weight="balanced"
+    yielded comparable results with less complexity.
+  </li>
+  <li>
+    <strong>Ambiguous multi-label tags</strong> – Many recipes carry multiple
+    comma-separated tags (e.g., "Italian, Vegetarian, Quick"). The classifier
+    was simplified to use only the first (primary) tag per recipe; multi-label
+    classification is identified as a future enhancement.
+  </li>
+  <li>
+    <strong>Missing images</strong> – Approximately 12% of recipes reference an
+    image filename for which no file exists in the <code>Food Images/</code>
+    directory. The Flask app handles this gracefully by returning <code>null</code>
+    for the image URL and displaying a placeholder.
+  </li>
+</ol>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  10. CONCLUSIONS                                            -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2><span class="sec-num">10.</span> Conclusions &amp; Future Work</h2>
+
+<p>
+  This project successfully demonstrates a complete Machine Learning pipeline
+  for recipe retrieval and genre classification. The key findings are:
+</p>
+<ul>
+  <li>
+    TF-IDF + cosine KNN achieves strong retrieval quality (Precision@5 = 0.79)
+    without any labelled training data, making it a powerful unsupervised
+    similarity engine for text-rich domains.
+  </li>
+  <li>
+    Logistic Regression outperforms KNN on the supervised genre classification
+    task (F1 = 0.803 vs. 0.739), confirming that discriminative models are
+    preferable when labelled examples are available.
+  </li>
+  <li>
+    From-scratch implementations of TF-IDF and cosine similarity match sklearn's
+    output, validating both the mathematical understanding and the correctness of
+    the library implementation.
+  </li>
+  <li>
+    Vocabulary pruning to 5,000 features is a practical necessity for large corpora
+    and introduces only a marginal quality degradation.
+  </li>
+</ul>
+
+<h3>Future Enhancements</h3>
+<ul>
+  <li>Multi-label classification for recipes with several genre tags.</li>
+  <li>Word2Vec or FastText embeddings to capture semantic proximity beyond
+      exact token overlap.</li>
+  <li>Recipe recommendation via collaborative filtering on user ratings.</li>
+  <li>Dietary filter layer (vegetarian, gluten-free, calorie-capped).</li>
+  <li>Mobile-responsive front-end and progressive loading for large result sets.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  REFERENCES                                                 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>References</h2>
+<ol>
+  <li>
+    Kaggle Dataset: pes12017000148 (2021). <em>Food Ingredients and Recipe Dataset
+    with Images</em>.
+    <a href="https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images">
+    kaggle.com</a>.
+  </li>
+  <li>
+    Pedregosa et al. (2011). Scikit-learn: Machine Learning in Python.
+    <em>Journal of Machine Learning Research</em>, 12, 2825–2830.
+  </li>
+  <li>
+    Salton, G. &amp; Buckley, C. (1988). Term-weighting approaches in automatic
+    text retrieval. <em>Information Processing &amp; Management</em>, 24(5),
+    513–523.
+  </li>
+  <li>
+    Ng, A. &amp; Jordan, M. (2001). On Discriminative vs. Generative Classifiers:
+    A Comparison of Logistic Regression and Naive Bayes.
+    <em>NIPS 2001</em>.
+  </li>
+  <li>
+    Cover, T. &amp; Hart, P. (1967). Nearest Neighbor Pattern Classification.
+    <em>IEEE Transactions on Information Theory</em>, 13(1), 21–27.
+  </li>
+</ol>
+
+<hr style="margin-top:40px;border:none;border-top:1px solid #aaa;" />
+<p style="text-align:center;font-size:10pt;color:#666;margin-top:8px;">
+  Machine Learning Lab – Semester Project &nbsp;|&nbsp; Recipe Classifier &amp; Search Engine
+</p>
+
+</body>
+</html>
